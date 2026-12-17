@@ -1,8 +1,6 @@
-# Cubaffle - Deployable Optical Baffle Demonstrator 
-Star trackers on small satellites face an awkward trade-off. A long optical baffle blocks stray sunlight and makes the sensor more accurate, but a CubeSat has almost no spare volume. The usual answer is a baffle that stays packed down during launch and extends once the satellite is in orbit.
-In this project, I built a ground-based demonstrator of exactly that: a 3-stage telescoping baffle that stows in 35 mm and deploys to 80 mm, driven by two micro servos, controlled by a Raspberry Pi 5, and packed inside a laser-cut 1U (10 × 10 × 10 cm) CubeSat chassis. A Pi Camera looks up through the baffle, and a Wi-Fi dashboard lets you deploy, stow, watch the live feed, and compare glare before and after deployment.
-This is not flight hardware. A real hold-down and release mechanism needs aerospace budgets and environmental testing, so I scoped the build to a 10-week sprint, a DIY toolset, and a focus on the mechanics and kinematics.
-
+# Cubaffle: A Deployable Optical Baffle for a 1U CubeSat
+The story of how I went from reading a research paper on optical baffles to building a 3-stage telescoping baffle and everything that broke along the way.  
+<!-- TODO: hero image or GIF of the baffle deploying inside the clear acrylic 1U box --> <!-- TODO: link to the demo video -->
 ## Repository Structure
 
 - `docs/` — roject overview, mathematical kinematic models, and weekly sprint logs documenting the engineering process, trade studies, and troubleshooting.
