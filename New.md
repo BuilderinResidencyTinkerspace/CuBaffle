@@ -1,6 +1,6 @@
 # Cubaffle: A Deployable Optical Baffle for a 1U CubeSat
 
-*How I went from a research paper and a hunch to a working 3-stage telescoping baffle, using a 3D printer, two micro servos and a Raspberry Pi, and everything that broke along the way.*
+*The story of how I went from reading a research paper on optical baffles to building a 3-stage telescoping baffle.*
 
 <!-- TODO: hero image or GIF of the baffle deploying inside the clear acrylic 1U box -->
 <!-- TODO: link to the demo video -->
