@@ -2,6 +2,7 @@
 
 *The story of how I went from reading a research paper on optical baffles to building a 3-stage telescoping baffle.*
 
+
 <!-- TODO: hero image or GIF of the baffle deploying inside the clear acrylic 1U box -->
 <!-- TODO: link to the demo video -->
 
@@ -22,7 +23,6 @@
 - [The spark](#the-spark)
 - [Background: why a CubeSat needs a baffle](#background-why-a-cubesat-needs-a-baffle)
 - [Scoping: from space hardware to a ground prototype](#scoping-from-space-hardware-to-a-ground-prototype)
-- [The journey at a glance](#the-journey-at-a-glance)
 - [Build log](#build-log)
   - [The box first](#the-box-first)
   - [Choosing the deployment mechanism](#choosing-the-deployment-mechanism)
@@ -35,10 +35,8 @@
   - [Integration week: the jam](#integration-week-the-jam)
 - [Results: what works, what doesn't, what it proves](#results-what-works-what-doesnt-what-it-proves)
 - [What I learned](#what-i-learned)
-- [What's next](#whats-next)
 - [Build it yourself](#build-it-yourself)
 - [Troubleshooting](#troubleshooting)
-- [FAQ](#faq)
 - [Repository structure](#repository-structure)
 - [References and thanks](#references-and-thanks)
 
@@ -53,8 +51,6 @@ When I joined the **Builder in Residence (Hardware Edition)** program at TinkerS
 The idea hooked me immediately. Star trackers, the cameras that tell a satellite which way it is pointing, need a long baffle to stay accurate. A CubeSat has almost no room to spare. The paper's answer is to keep the baffle folded for launch and extend it in orbit. It is a clean mechanical problem with a real optical reason behind it.
 
 My plan: build my own version, small enough to fit inside a 1U CubeSat.
-
-<!-- TODO (optional): photo of the notebook pages where I first wrote the plan down -->
 
 ## Background: why a CubeSat needs a baffle
 
@@ -71,20 +67,24 @@ A star tracker photographs the sky, matches the pattern of stars against a catal
 An optical baffle is a tube (or cone) in front of the lens, lined with **vanes**: knife-edged rings, coated matte black. The design rule is simple:
 
 - Light **inside** the camera's field of view must reach the lens unobstructed.
-- Light from **outside** a stray-light exclusion angle must hit a vane, bounce, and lose energy on each bounce until almost nothing gets through.
+- Light from **outside** the stray-light exclusion angle must hit a vane, bounce, and lose energy on each bounce until almost nothing gets through.
 
 Three numbers drive the design: the half-aperture `a`, the field-of-view half-angle `θ`, and the exclusion half-angle `α`.
 
-For a conical baffle, the geometry in Yalagach et al. gives the length `L` and the front-opening radius `r`:
+For a conical baffle, the geometry in Yalagach et al (2024). gives the length `L` and the front-opening radius `r`:
 
 ```
 L = 2a / (tan α − tan θ)
 r = L · (tan α + tan θ) / 2
 ```
 
-(These fall out of two rays through the front rim: the field-of-view ray with slope `(r − a)/L = tan θ` and the exclusion ray with slope `(r + a)/L = tan α`. Subtract them and you get `L`.)
+<img width="665" height="404" alt="image" src="https://github.com/user-attachments/assets/672040f5-80e8-41f6-8b27-ad6c7056d47f" />
+
+*Refernce image from the base paper Yalagach et al (2024).*
+
 
 The important part is the denominator. As the exclusion angle `α` gets closer to the field-of-view angle `θ`, the required length explodes. Here is an illustration (these are example numbers, not my design's):
+
 
 | Aperture half-width `a` | FoV half-angle `θ` | Exclusion half-angle `α` | Baffle length `L` |
 |---:|---:|---:|---:|
@@ -102,11 +102,9 @@ A **deployable baffle** resolves this. It stows short for launch and telescopes 
 
 ### Where my project sits
 
-The paper goes further than the two equations above. It extends the geometry to nested, telescoping segments with real wall thickness and overlapping stop tabs, finds each vane position recursively, and estimates the mass of each segment. I studied that model closely. I did **not** implement it in this build. This project is the *mechanical* half of the problem: can I build a nested baffle that stows, deploys, repeats, and fits in 1U? The optical half (placing vanes, black coating) is the next step.
+The paper goes further than the two equations above. It extends the geometry to nested, telescoping segments with real wall thickness and overlapping stop tabs, finds each vane position recursively, and estimates the mass of each segment. I studied that model closely. I did **not** implement it in this build. This project is the *mechanical* half of the problem: can I build a nested baffle that stows, deploys, repeats, and fits in 1U?
 
 ## Scoping: from space hardware to a ground prototype
-
-My first week was spent deciding what this project could honestly be.
 
 A real flight baffle needs a space-grade hold-down and release mechanism (HDRM), vibration and thermal-vacuum testing, and a budget that a solo builder does not have. I could spend ten weeks pretending to build that, or I could build something real and smaller.
 
@@ -120,22 +118,6 @@ So I downgraded the scope on purpose:
 | A way to measure the effect on stray light | Optimised vane geometry and black coatings |
 | DIY materials and tools, low cost | CubeSat rails and P-POD compatibility |
 
-This was not a retreat. It turned the project into something I could actually finish, and it kept the focus on the part I wanted to learn: mechanisms, tolerances and kinematics.
-
-## The journey at a glance
-
-| Week | Focus | What came out of it |
-|---:|---|---|
-| 1 | Scope | Decided to build a ground-based prototype with DIY tools |
-| 2 | Literature | Studied Arnoux, Heinisch and Jolliffe, and Yalagach et al.; chose to design the mechanics first and add the optics afterwards |
-| 3 | Trade study | Six mechanisms scored on ten weighted criteria; the direct servo arm won |
-| 4 | CAD basics + chassis | Laser-cut a 1U acrylic box; 94.4 mm interior set the hard limit |
-| 5 | Sketches + maths | 3 stages, 35 → 80 mm, stage radii, torque study |
-| 6 | Onam + illness | A lost week; compressed the plan |
-| 7 | Parametric CAD | Used an AI CAD agent to generate the four parts |
-| 8 | Fabrication + electronics | Printed the baffle, fixed an assembly mistake, wired and tested the servos on a bench |
-| 9 | Integration | Arms jammed in the rails; workaround; dashboard, smooth motion and final assembly |
-
 ## Build log
 
 ### The box first
@@ -148,23 +130,15 @@ I took a finger-joint box design from the open-source generator at [boxes.hacker
 
 *The assembled 1U chassis. The clear acrylic means the mechanism is visible while it runs.*
 
-**A deliberate shortcut: no rails.** The CubeSat Design Specification (Rev 14) requires rails at least 8.5 mm wide so the satellite slides out of a P-POD. Building them into a flat laser-cut box would have added a lot of structural complexity for no benefit on a ground prototype, so I left them out. It is a documented difference, not a hidden one.
+**A deliberate shortcut: no rails.** The CubeSat Design Specification (Rev 14) requires rails at least 8.5 mm wide so the satellite slides out of a P-POD. Building them into a flat laser-cut box would have added a lot of structural complexity for no benefit on a ground prototype, so I left them out.
 
 ![CubeSat rail requirement from the design specification](https://github.com/user-attachments/assets/d25befd6-b4c8-4af7-9b83-02d46c54a846)
 
-*The rail requirement I chose to skip for this ground prototype.*
+*The rail requirement I chose to skip for this ground prototype as published by cubesats.org.*
 
 ### Choosing the deployment mechanism
 
-I did not want to pick a mechanism on gut feeling, so I ran a formal trade study. The brief was a mechanism that:
-
-1. stows inside a 1U envelope,
-2. deploys to full extension,
-3. can be built and tested in about a week,
-4. survives many deployment cycles.
-
-**The six candidates**
-
+I did not want to pick a mechanism on gut feeling, so I ran a formal trade study. I compared six candidates:
 1. Torsion spring + burn-wire release
 2. Torsion spring + servo-driven pin puller
 3. Torsion spring + solenoid latch
@@ -172,35 +146,13 @@ I did not want to pick a mechanism on gut feeling, so I ran a formal trade study
 5. Three-stage screw, mounted along the sides, driven by a motor
 6. Direct servo arm
 
-**The scoring.** Each was scored 1 to 5 on ten criteria, and each criterion carried a weight reflecting how much it mattered to *this* project:
+Each was scored from 1 to 5 on ten weighted criteria. Buildability, repeatability and stowed volume carried the highest weight, because the mechanism had to be buildable in about a few weeks, survive many demo cycles, and fit inside 1U.
 
-| Criterion | Weight |
-|---|---:|
-| Buildability and testability | 5 |
-| Repeatability | 5 |
-| Stowed volume | 5 |
-| Deployment-speed control | 4 |
-| Energy consumption | 4 |
-| Mechanical complexity | 4 |
-| Control simplicity | 3 |
-| Visual / demo clarity | 3 |
-| Cost and availability | 2 |
-| Safety | 2 |
+The direct servo arm won (177 out of 185 weighted points). It is the simplest to build, it is fully repeatable, it is compact, and it gives direct control over deployment speed. Its one weak spot was energy use, since the servo supplies the deployment torque itself.
 
-**The result** (weighted score out of 185):
+For a real satellite the answer would be different. A torsion spring with a servo pin puller or a burn-wire release is far more compact and needs almost no electrical energy. But a burn wire is one-shot, and replacing it after every test would have made iteration painfully slow. So the study gave me two answers: direct servo arm for the ground demonstrator, torsion spring with pin puller or burn wire for a future flight model.
 
-| Mechanism | Weighted | Normalised (of 5) |
-|---|---:|---:|
-| 6. Direct servo arm | 177 | 4.78 |
-| 2. Servo pin puller | 152 | 4.11 |
-| 3. Solenoid latch | 141 | 3.81 |
-| 4. String release | 133 | 3.59 |
-| 1. Burn wire | 124 | 3.35 |
-| 5. Three-stage screw | 119 | 3.22 |
-
-The direct servo arm won because it is simple, repeatable, compact and gives direct control of speed. Its one weak spot was energy use, because the servo supplies the deployment torque itself.
-
-**Flight versus ground.** The study also made something clear. For a real satellite, a torsion spring with a burn wire or a pin puller is the right answer, being very compact and needing almost no electrical energy. But the burn wire is a one-shot device: replacing and re-tensioning it after every test would have turned each iteration into a chore. A ground demonstrator needs the opposite, a mechanism I can run fifty times in an afternoon. So the study gave me two answers: **direct servo arm for the demonstrator, torsion spring with pin puller or burn wire for a future flight model.**
+The full scoring matrix and the reasoning behind every score are in the trade study document in docs/ (Cubesat Deployable Baffle Mechanism Trade Study).
 
 The chosen design became a **dual-servo slotted lever** (a Scotch yoke): two servos on opposite sides, each arm carrying a small pin that rides in a slotted rail on the top plate. The servo's rotation becomes the plate's vertical motion, and the slot absorbs the sideways part of the arc.
 
@@ -210,13 +162,12 @@ Next, I put the ideas on paper. I drew top, side and bottom views of the stowed 
 
 ![Hand sketches of the baffle and lifting mechanism, page 1](https://github.com/user-attachments/assets/f12fbdf4-88fa-4395-bc0f-06098ac76ec2)
 ![Hand sketches of the baffle and lifting mechanism, page 2](https://github.com/user-attachments/assets/c0e405b8-3007-4c70-9e7b-cf901722b646)
-![Hand sketches of the baffle and lifting mechanism, page 3](https://github.com/user-attachments/assets/18a46867-fbfa-44df-9cde-d0d62f694495)
 
-*Pen-and-paper sketches from week 5: stowed and deployed states, with dimensions.*
+*Pen-and-paper sketches: stowed and deployed states, with dimensions.*
 
 **Reversing the design order.** The classical way to design a baffle is *optics first*: use the field-of-view and exclusion-angle geometry to place the vanes, then build whatever structure holds them. For a nested telescoping design, that mathematics gets hard quickly, because wall thickness and overlapping stop tabs change every vane position. So I flipped it. I designed the mechanical structure first, around what I could reliably 3D print, and decided to fit the optical features inside those limits afterwards.
 
-**The numbers.** I will be honest about one of them: the **35 mm stowed and 80 mm deployed** lengths were chosen fairly arbitrarily. They felt right for three stages inside a 94 mm box, and everything else was derived from them.
+**The numbers.** The **35 mm stowed and 80 mm deployed** lengths were chosen arbitrarily. They felt right for three stages inside a 94 mm box, and everything else was derived from them.
 
 - **3 stages**, 35 mm stowed, 80 mm deployed, a **45 mm stroke**
 - **2 mm wall thickness**
@@ -238,13 +189,11 @@ The outermost tube is only 29.16 mm across, so the baffle itself takes up very l
 
 This was the biggest worry of the design phase, and it had two parts.
 
-**1. Torque.** The servo arm is 80 mm long. To get a 45 mm stroke from it, the pin's height must change by 45 mm, and the pin's height is `arm length × sin(arm angle)`, so the sine of the arm angle has to change by 45/80 = 0.5625 over the sweep. The torque a servo needs is the load at its pin times the arm's horizontal reach, `F × ℓ × cos φ`. A long arm gives a good stroke but costs force. Datasheets for the MG90S quote a stall torque somewhere around 1.8 to 2.2 kg·cm depending on supply voltage, so I wrote a torque study (kept in `docs/`) to check the margin at 8 cm. It confirmed that the servos have enough strength to lift the stack.
-
-<!-- TODO: add the key numbers from Baffle_Kinematics_and_Torque_Analysis.md (baffle mass, required torque, safety margin) -->
+**1. Torque.** The servo arm is 80 mm long. To get a 45 mm stroke from it, the pin's height must change by 45 mm, and the pin's height is `arm length × sin(arm angle)`, so the sine of the arm angle has to change by 45/80 = 0.5625 over the sweep. The torque a servo needs is the load at its pin times the arm's horizontal reach, `F × ℓ × cos φ`. A long arm gives a good stroke but costs force. Datasheets for the MG90S quote a stall torque somewhere around 1.8 to 2.2 kg·cm depending on supply voltage.
 
 **2. Twist.** The servos sit on opposite sides. Any slight mismatch in how they push creates a twisting torque on the stack, and with only 0.4 mm of clearance, a tiny twist makes the printed layer lines catch, and the tubes jam.
 
-My plan was to sand every segment very smooth, and add a drop of liquid dish soap between the stages as a lubricant. As it turned out, the sliding stages were never the real problem. I will come back to that.
+My plan was to sand every segment very smooth, and add a drop of liquid dish soap between the stages as a lubricant.
 
 ### CAD without CAD skills
 
@@ -281,8 +230,6 @@ In my design, the lower segment was fused straight onto the bottom plate. But th
 
 **The fix:** print the lower segment as a separate part, slide the middle segment over it, nest the tubes, and only then super-glue the lower segment to the base plate. After that, the stack nested perfectly.
 
-The lesson: **assembly order is a design parameter.** If I had stepped through the assembly in my head, part by part, I would have caught it on paper.
-
 ![The printed three-stage baffle, nested](https://github.com/user-attachments/assets/2b18a011-81c1-4b72-b65a-a64f09effdf0)
 ![The printed baffle and top plate](https://github.com/user-attachments/assets/daf272ca-30ca-4fd6-92eb-5de9c566553f)
 ![The fully nested structure](https://github.com/user-attachments/assets/86e4c5b2-5dd7-481d-8665-66b2cca969d5)
@@ -291,7 +238,6 @@ The lesson: **assembly order is a design parameter.** If I had stepped through t
 
 **A note on colour.** An optical baffle should be matte black to absorb stray light. I only had a white spool, so everything is white for now. That is fine for proving the mechanics, but it means the optical results below should not be over-read.
 
-<!-- TODO: add print settings (printer, layer height, infill, material) -->
 
 ### Electronics
 
@@ -323,8 +269,6 @@ flowchart LR
 ```
 dtoverlay=pwm-2chan,pin=12,func=4,pin2=13,func2=4
 ```
-
-**Known gap:** there is no power switch for the servos. They power up the moment the batteries go in.
 
 I built and tested all of this on a separate bench first, so by the end of week 8 the electronics and the code worked perfectly, and the mechanism worked perfectly, but they had never met each other.
 
@@ -376,7 +320,7 @@ def move(start_us, end_us, duration=2.5, steps=100):
 
 ### Integration week: the jam
 
-By week 9 everything worked in isolation. I mounted the servos to the bottom plate and slotted the 80 mm arms into the rails on the top plate.
+By this stage everything worked in isolation. I mounted the servos to the bottom plate and slotted the 80 mm arms into the rails on the top plate.
 
 They jammed mid-stroke. Both servos stalled, and the whole mechanism locked.
 
@@ -393,7 +337,6 @@ I tried the obvious fix first: shorten the arms from 8 cm to 7.5 cm and tweak sm
 - **Slot clearance.** The 4 mm pin and the printed slot may simply have been too tight for FDM tolerances. The stage gaps got a clearance study; the slots probably deserved the same.
 - **Arc versus line.** The pin sweeps an arc while the plate moves in a line, so the slot has to absorb the horizontal component along its whole length. Any small error is magnified toward the end of the stroke.
 
-The week-5 plan assumed the sliding tubes were the risky part. The real risk was the interface between the actuator and the stack, which I only tested at the very end.
 
 **Final assembly.** The Raspberry Pi 5, the Pi Camera (mounted underneath, looking up through the baffle), the servos and the printed baffle all went inside the clear 1U acrylic chassis. Only the AA pack and the Pi's power brick sit outside the box.
 
@@ -425,21 +368,6 @@ The week-5 plan assumed the sliding tubes were the risky part. The real risk was
 - **Protect your timeline.** I lost a full week to the Onam break and illness. Having a plan to compress the schedule mattered more than pretending the week had not happened.
 - **A workaround is better than a missed deadline, if you write it down honestly.**
 
-## What's next
-
-**Version 2 (mechanics and optics):**
-
-- Redesign the slotted rails with realistic slot clearance, and reprint the top plate to restore the constraint and remove the twist.
-- Reprint the baffle in **matte black** and run the glare analysis properly.
-- Add **internal vanes** using the nested-segment geometry from Yalagach et al.
-- Add a **power switch** for the servo supply.
-
-**Toward a flight-style design:**
-
-- Replace the servo arms with a **torsion spring and a servo pin puller** (or a burn-wire release), as the trade study suggested.
-- Add CubeSat rails for P-POD compatibility.
-- Add position feedback (a limit switch or a Hall sensor) instead of relying on timing.
-
 ## Build it yourself
 
 ### Components
@@ -455,7 +383,6 @@ The week-5 plan assumed the sliding tubes were the risky part. The real risk was
 | 3D printer filament (matte black recommended; PLA or PETG works) | | Baffle stages and plates |
 | Perf board, jumper wires, M2.5 / M3 screws, super glue, liquid dish soap | | Wiring, mounting, lubrication |
 
-<!-- TODO (optional): total cost in ₹ -->
 
 ### Steps
 
@@ -465,12 +392,6 @@ The week-5 plan assumed the sliding tubes were the risky part. The real risk was
 4. **Assemble**: slide the middle segment over the lower segment, nest the stages, then glue the lower segment to the bottom plate.
 5. **Wire** the servos as in the [wiring table](#electronics) and enable hardware PWM, then reboot.
 6. **Run the dashboard:**
-
-```bash
-cd code
-python3 app.py   # TODO: replace with the actual dashboard filename
-```
-
 7. Open `http://<pi-ip>:5000` from any device on the same Wi-Fi.
 
 ## Troubleshooting
@@ -482,18 +403,6 @@ python3 app.py   # TODO: replace with the actual dashboard filename
 **The Pi resets when the servos move.** The servos must run from the separate 6 V pack with a shared ground. Do not power them from the Pi.
 
 **The baffle sits at an angle when deployed.** This is the known limitation of the no-rail workaround (see [The jam](#integration-week-the-jam)).
-
-## FAQ
-
-**Is this flight hardware?** No. A flight system needs a qualified release mechanism and environmental testing. This is a ground demonstrator.
-
-**Why not a torsion spring and burn wire, like a real satellite?** It is a better flight design, but a burn wire is one-shot. Replacing it after every test would have made iteration painfully slow.
-
-**Why is the baffle white?** It was the only filament I had. A real baffle should be matte black. A black reprint is on the list.
-
-**Why do the servos have their own battery?** Servo stall currents can brown out the Pi. A separate supply with a common ground avoids that.
-
-**Does the glare analysis prove the baffle works?** Not yet. It proves the measurement pipeline. Proving the optics needs a black baffle with vanes.
 
 ## Repository structure
 
@@ -511,12 +420,12 @@ python3 app.py   # TODO: replace with the actual dashboard filename
 - [CubeSat.org](https://www.cubesat.org/cubesatinfo) and the [eoPortal CubeSat overview](https://www.eoportal.org/other-space-activities/cubesat-concept#advanced-features)
 - Box generator: [boxes.hackerspace-bamberg.de](https://boxes.hackerspace-bamberg.de/?language=en)
 
-Thank you to **TinkerSpace** and the Builder in Residence (Hardware Edition) program for the space, the tools and the deadline.
+Thank you to **TinkerSpace** for conducting the Builder in Residence (Hardware Edition) program and **Circuit Digest** for sponsoring it.
 
 ---
 
 ## About me
 
-I'm Vaishnav, a recent B.Tech graduate in Electronics and Communication Engineering working across embedded systems, robotics, aerospace and computer vision. This project was my way of learning what it takes to take an idea from a research paper to hardware that moves.
+I'm Vaishnav D Prabhath, a recent B.Tech graduate in Electronics and Communication Engineering working across embedded systems, robotics, aerospace and computer vision. This project was my way of learning what it takes to take an idea from a research paper to hardware that moves.
 
 <!-- TODO: add links (LinkedIn, email, portfolio) -->
